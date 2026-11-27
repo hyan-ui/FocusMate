@@ -1,44 +1,196 @@
 package com.focusmate.ui;
 
 import com.focusmate.exception.InvalidDurationException;
+import com.focusmate.model.Priority;
+import com.focusmate.model.Task;
 import com.focusmate.service.PomodoroService;
+import com.focusmate.service.TaskService;
 import com.focusmate.util.DurationValidator;
 
+import java.util.List;
 import java.util.Scanner;
 
+
 public class ConsoleUI {
-    //打印横幅、读取输入、显示倒计时
-    private final Scanner input = new Scanner(System.in);
+
+    //这里是UI层，不应再向上抛出错误
+
+    boolean running = true;
+    TaskService ts = new TaskService();
+    Scanner input = new Scanner(System.in);
     ConsoleTimeReporter reporter = new ConsoleTimeReporter();
-    boolean testSetting = false;
 
     public void run(){
-        //Beginning ___...___
-        printBanner();
 
+        while (running){
+            printUI();
+            System.out.print(Message.GET_CHOICE);
+            int choice = input.nextInt();
+
+            input.nextLine();
+
+            switch (choice){
+                case 1 -> taskMenu(ts);
+                case 2 -> startPomodoro();
+                case 0 -> {
+                    System.out.println("Goodbye! user~");
+                    running = false;
+                }
+            }
+
+        }
+    }
+
+    private void taskMenu(TaskService ts){
+        boolean flag = true;
+        boolean flag2 = false;
+        System.out.println(Message.TASK_MENU);
+        while (flag) {
+            if (flag2){
+                System.out.println(Message.AGAIN_CHOICE);
+            }
+            System.out.print(Message.GET_CHOICE);
+            int choice = input.nextInt();
+
+            input.nextLine();
+
+            switch (choice){
+                case 1 -> {
+                    System.out.println();
+                    listAllTasks(ts);
+                    System.out.println("请按回车键返回...");
+                    input.nextLine();
+                }
+                case 2 -> addNewTask(ts);
+                case 3 -> completeTaskUI();
+                case 4 -> deleteTaskUI();
+                case 0 -> {
+                    System.out.println(String.format(Message.EXIT_CURRENT_MENU,"任务"));
+                    flag = false;
+                }
+            }
+            flag2 = true;
+        }
+    }
+
+    private void listAllTasks(TaskService ts){
+        List<Task> tasks = ts.getAllTask();
+
+        if (tasks.isEmpty()){
+            System.out.println(Message.IF_TASKS_EMPTY);
+            return;
+        }
+
+        int count = 0;
+        for (Task t : tasks){
+            System.out.println(String.format(Message.TASK_LIST_ITEM,
+                    count+1,t.getStatus(),t.getTitle(),t.getPriority().getDesc()));
+            count++;
+        }
+    }
+
+    private void addNewTask(TaskService ts){
+        System.out.println("[添加任务]");
+        String title,priority;
+        System.out.print("请输入任务名:");
+        title = input.nextLine();
+        priority = askPriority();
+
+        Task newTask = new Task(title,Priority.valueOf(priority));
+        ts.addTask(newTask);
+        System.out.println(String.format(Message.TASK_ADD_SUCCESS,title));
+    }
+
+    private void completeTaskUI(){
+        List<Task>tasks = ts.getAllTask();
+
+        if (tasks.isEmpty()){
+            System.out.println(Message.IF_TASKS_EMPTY);
+            return;
+        }
+
+        System.out.println("【现存任务】");
+        listAllTasks(ts);
+        System.out.println("输入编号以[完成]任务");
+        System.out.print("编号:");
+        int numID = input.nextInt();
+        input.nextLine();
+
+        if (numID < 1 || numID > tasks.size()){
+            System.out.println(String.format(Message.TASK_NOT_FOUND,numID));
+            return;
+        }
+
+        Task t = tasks.get(numID - 1);
+
+        ts.completeTask(t.getId());
+        System.out.println("任务完成☑️");
+    }
+
+    private void deleteTaskUI(){
+        List<Task>tasks = ts.getAllTask();
+
+        if (tasks.isEmpty()){
+            System.out.println(Message.IF_TASKS_EMPTY);
+            return;
+        }
+
+        System.out.println("【现存任务】");
+        listAllTasks(ts);
+        System.out.println("输入编号以[删除]任务");
+        System.out.print("编号:");
+        int numID = input.nextInt();
+        input.nextLine();
+
+        if (numID < 1 || numID > tasks.size()){
+            System.out.println(String.format(Message.TASK_NOT_FOUND,numID));
+            return;
+        }
+
+        Task t = tasks.get(numID - 1);
+
+        ts.delTask(t.getId());
+        System.out.println(String.format(Message.TASK_DEL_SUCCESS,t.getTitle()));
+    }
+
+    private void printUI(){
+        System.out.println(Message.BANNER_TXT);
+        System.out.println(Message.MENU_MAIN);
+    }
+
+    private void startPomodoro(){
         boolean flag_again = true;
 
         do {
             int minute = askDuration();
             PomodoroService service = new PomodoroService(minute);
             service.begin(reporter);
-            reporter.report("🎉 时间到！完成一次专注！");
+            reporter.report(Message.FOCUS_COMPLETE);
 
-            if (!testSetting) {
-                flag_again = isTrueAgain();
-            }else{
-                flag_again = isAgain();
-            }
-
+            flag_again = isTrueAgain();
         }while(flag_again);
+    }
 
+    private boolean isTrueAgain(){
+        while (true) {
+            System.out.print("你要再来一次吗？（输入y/n）:");
+            String choice = input.nextLine().trim(); // 去个空格
+
+            if (choice.equals("y") || choice.equals("Y")) {
+                return true;
+            } else if (choice.equals("n") || choice.equals("N")) {
+                return false;
+            } else {
+                System.out.println("输入不合法，只能输入 y 或 n，再试一次");
+            }
+        }
     }
 
     private int askDuration(){
         //将“询问”这个行为独立成方法
         //不合法就一直问...
         while (true) {
-            System.out.println("请输入本次专注时长（范围:1~120min）:");
+            System.out.println(Message.INPUT_FOCUSTIME);
             String raw = input.nextLine();
             String cleaned = raw.trim();//去掉两边空格
 
@@ -53,44 +205,31 @@ public class ConsoleUI {
 
     }
 
-    private void printBanner() {
-        //神秘开头语
-        System.out.println("==============================");
-        System.out.println("   🍅 FocusMate 番茄钟 v0.0.1");
-        System.out.println("==============================");
-    }
-
-    //递归验证awa
-    private boolean again(String choice){
-        switch (choice){
-            case "y" -> {return true;}
-            case "n" -> {return false;}
-            default -> {
-                System.out.println("输入不合法...再试一次");
-                return isAgain();
-            }
-        }
-    }
-
-    private boolean isAgain(){
-        System.out.println("你要再来一次吗？（输入y/n）:");
-        String choice = input.nextLine().trim();
-        return again(choice);
-    }
-
-    private boolean isTrueAgain(){
+    private String askPriority(){
+        String priority;
         while (true) {
-            System.out.print("你要再来一次吗？（输入y/n）:");
-            String choice = input.nextLine().trim(); // 去个空格
+            System.out.print("请输入优先级(LOW,MEDIUM,HIGH):");
+            priority = input.nextLine();
+            boolean flag = isRealPriority(priority);
 
-            if (choice.equals("y") || choice.equals("Y")) {
-                return true;
-            } else if (choice.equals("n") || choice.equals("N")) {
-                return false;
-            } else {
-                System.out.println("输入不合法，只能输入 y 或 n，再试一次");
-                // 循环会自动回到开头继续问
+            if (!flag) {
+                System.out.println(Message.INPUT_ERROR+" 请重新输入");
+            }else{
+                break;
             }
         }
+        return priority;
     }
+
+    private boolean isRealPriority(String raw){
+        Priority[] ans = Priority.values();
+        for (Priority p:ans){
+            if(raw.equals(String.valueOf(p))){
+                return true;
+            }
+        }
+        return false;
+    }
+
+
 }

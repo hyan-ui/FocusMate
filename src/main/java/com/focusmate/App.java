@@ -7,7 +7,13 @@ public class App {
     public static void main(String[] args) {
         ConsoleUI ui = new ConsoleUI();
 
-        ui.run();
+        try {
+            ui.run();
+        } catch (Exception e) {
+            // 兜底处理
+            System.out.println("💥 系统发生未知错误（爆了），程序即将退出。");
+            // 如果是开发阶段，可以在这里打印 e.printStackTrace() 方便找 Bug
+        }
 
     }
 }

@@ -26,6 +26,9 @@ bin/
 !**/src/main/**/bin/
 !**/src/test/**/bin/
 
+### 运行时数据 ###
+data/
+
 ### NetBeans ###
 /nbproject/private/
 /nbbuild/
