@@ -7,6 +7,7 @@ import com.focusmate.service.PomodoroService;
 import com.focusmate.service.TaskService;
 import com.focusmate.util.DurationValidator;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Scanner;
 
@@ -68,6 +69,9 @@ public class ConsoleUI {
                     System.out.println(String.format(Message.EXIT_CURRENT_MENU,"任务"));
                     flag = false;
                 }
+                default -> {
+                    System.out.println(Message.INPUT_CHOICE_ERROR);
+                }
             }
             flag2 = true;
         }
@@ -75,6 +79,7 @@ public class ConsoleUI {
 
     private void listAllTasks(TaskService ts){
         List<Task> tasks = ts.getAllTask();
+        System.out.println(Message.TASK_LIST_HEADER);
 
         if (tasks.isEmpty()){
             System.out.println(Message.IF_TASKS_EMPTY);
@@ -94,9 +99,13 @@ public class ConsoleUI {
         String title,priority;
         System.out.print("请输入任务名:");
         title = input.nextLine();
+        if (title.isEmpty()){
+            System.out.println(Message.INPUT_EMPTY);
+            return;
+        }
         priority = askPriority();
 
-        Task newTask = new Task(title,Priority.valueOf(priority));
+        Task newTask = new Task(title,Priority.valueOf(priority), LocalDateTime.now());
         ts.addTask(newTask);
         System.out.println(String.format(Message.TASK_ADD_SUCCESS,title));
     }

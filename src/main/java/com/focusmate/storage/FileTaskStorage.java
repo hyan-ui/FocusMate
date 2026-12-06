@@ -8,7 +8,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -60,13 +60,20 @@ public class FileTaskStorage {
             //但在java语言内，[\]也是转义符，而java内没有{|}的转义
             //最终要套上2层转义符，把[\]转为字符串的“\”
 
-            UUID id = UUID.fromString(part[0]);
-            String title = part[1];
-            TaskStatus status = TaskStatus.valueOf(part[2]);
-            Priority priority = Priority.valueOf(part[3]);
-            int count = Integer.parseInt(part[4]);
+            Task task = null;
+            try {
+                UUID id = UUID.fromString(part[0]);
+                String title = part[1];
+                TaskStatus status = TaskStatus.valueOf(part[2]);
+                Priority priority = Priority.valueOf(part[3]);
+                int count = Integer.parseInt(part[4]);
+                LocalDateTime createAt = LocalDateTime.parse(part[5]);
 
-            Task task = new Task(id,title,status,priority,count);
+                task = new Task(id,title,status,priority,count,createAt);
+            } catch (Exception e) {
+                System.err.println("数据损坏，跳过该行：" + text);
+                continue;
+            }
             tasks.add(task);
         }
 

@@ -37,6 +37,7 @@ public final class Message {
     public static final String TASK_NOT_FOUND = "⚠ 找不到序号为 %d 的任务，请重新输入。";
     public static final String INPUT_EMPTY = "⚠ 输入不能为空！";
     public final static String EXIT_CURRENT_MENU = "已退出%s菜单";
+    public static final String INPUT_CHOICE_ERROR = "输入选项不正确！";
 
     // 菜单项
     public static final String TASK_LIST_HEADER = "📋 当前任务列表：";

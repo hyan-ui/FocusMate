@@ -1,5 +1,6 @@
 package com.focusmate.service;
 
+import com.focusmate.exception.StorageException;
 import com.focusmate.model.Priority;
 import com.focusmate.model.Task;
 import com.focusmate.model.TaskStatus;
@@ -21,7 +22,7 @@ public class TaskService {
             this.tasks = storage.loadTasks();
 
         }catch(IOException e){
-            throw new RuntimeException("任务列表初始化失败，无法读取",e);
+            throw new StorageException("任务列表初始化失败，无法读取",e);
         }
     }
 
@@ -59,7 +60,7 @@ public class TaskService {
         try{
             storage.saveTasks(tasks);
         }catch (IOException e){
-            throw new RuntimeException(e);
+            throw new StorageException("文件存储错误",e);
         }
     }
 }

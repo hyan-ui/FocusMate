@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -33,8 +34,8 @@ class FileTaskStorageTest {
         // 1. 准备数据
         FileTaskStorage storage = new FileTaskStorage(testFilePath);
 
-        Task t1 = new Task("任务A");
-        Task t2 = new Task("任务B");
+        Task t1 = new Task("任务A",LocalDateTime.now());
+        Task t2 = new Task("任务B", LocalDateTime.now());
         t2.setStatus(TaskStatus.DONE);
         t2.setPriority(Priority.HIGH);
         t2.incrementFocusCount();

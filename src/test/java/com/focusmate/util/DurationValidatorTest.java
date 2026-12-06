@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -61,8 +62,8 @@ import static org.junit.jupiter.api.Assertions.*;
         void 写入测试() throws IOException {
             FileTaskStorage storage = new FileTaskStorage(Paths.get("data","test","task.csv"));
 
-            Task task1 = new Task("复习 Java");
-            Task task2 = new Task("打 Boss");
+            Task task1 = new Task("复习 Java", LocalDateTime.now());
+            Task task2 = new Task("打 Boss",LocalDateTime.now());
             task2.setPriority(Priority.HIGH); // 改一下优先级，测试枚举
             task2.incrementFocusCount();      // 专注次数 +1，测试 int
 
