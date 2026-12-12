@@ -6,7 +6,7 @@ public final class Message {
     //无占位符
     public final static String BANNER_TXT =
             "==============================\n" +
-        "   \uD83C\uDF45 FocusMate 番茄钟 v0.1.0\n" +
+        "   \uD83C\uDF45 FocusMate 番茄钟 v0.2.0\n" +
             "==============================";
 
     public final static String MENU_MAIN = "\n【主菜单】\n1. 管理任务\n2. 开始番茄钟\n0. 退出";
@@ -15,6 +15,7 @@ public final class Message {
             "2.添加任务\n" +
             "3.完成任务\n" +
             "4.删除任务\n" +
+            "5.查看数据统计\n"+
             "0.退出当前菜单";
 
     public final static String FOCUS_COMPLETE = "🎉 时间到！完成一次专注！\n专注次数+1";
@@ -28,6 +29,7 @@ public final class Message {
             "2.添加任务\n"+
             "3.完成任务\n"+
             "4.删除任务\n"+
+            "5.查看数据统计\n"+
             "0.退出当前菜单";
     public final static String INPUT_ERROR = "输入不合法";
 
@@ -42,4 +44,13 @@ public final class Message {
     // 菜单项
     public static final String TASK_LIST_HEADER = "📋 当前任务列表：";
     public static final String TASK_LIST_ITEM = "%d. [%s] %s (优先级:%s)";
+
+    //专注计数项
+
+    public static final String STATS_HEADER = "\n=== 数据统计 ===";
+    public static final String STATS_TOTAL_FOCUS = "累计专注：%d 次";
+    public static final String STATS_TOP_TASK = "🏆 专注最多的任务：【%s】(专注了 %d 次)";
+    public static final String STATS_NO_TOP_TASK = "📭 还没有任何专注记录哦～";
+    public static final String STATS_NO_HIGH_TASK = "🎉 太棒了，没有高优先级的待办任务！";
+    public static final String STATS_HIGH_TASK_HEADER = " 高优先级待办任务：";
 }

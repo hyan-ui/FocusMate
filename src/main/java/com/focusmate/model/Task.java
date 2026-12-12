@@ -80,6 +80,8 @@ public class Task {
 
     public void incrementFocusCount() { this.focusCount++; }
 
+    public void incrementFocusCount(int count) { this.focusCount+=count; }
+
     @Override
     public String toString(){
         String safeTitle = title.replace("|","、");

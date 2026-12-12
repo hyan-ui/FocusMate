@@ -16,7 +16,8 @@ public class App {
             // 可以选择在这里退出，或者提供重试机制
         } catch (Exception e) {
             // 兜底处理
-            System.out.println("系统发生未知错误（爆了），程序即将退出。");
+            System.out.println("系统发生未知错误（爆了），程序即将退出。\n" +
+                    "错误消息："+ e );
             // 如果是开发阶段，可以在这里打印 e.printStackTrace() 方便找 Bug
         }
 

@@ -9,6 +9,7 @@ import com.focusmate.util.DurationValidator;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.Scanner;
 
 
@@ -42,6 +43,7 @@ public class ConsoleUI {
         }
     }
 
+    //任务菜单
     private void taskMenu(TaskService ts){
         boolean flag = true;
         boolean flag2 = false;
@@ -65,6 +67,11 @@ public class ConsoleUI {
                 case 2 -> addNewTask(ts);
                 case 3 -> completeTaskUI();
                 case 4 -> deleteTaskUI();
+                case 5 -> {
+                    showStatistics();
+                    System.out.print("请按回车键返回...");
+                    input.nextLine();
+                }
                 case 0 -> {
                     System.out.println(String.format(Message.EXIT_CURRENT_MENU,"任务"));
                     flag = false;
@@ -76,7 +83,7 @@ public class ConsoleUI {
             flag2 = true;
         }
     }
-
+    //列出任务
     private void listAllTasks(TaskService ts){
         List<Task> tasks = ts.getAllTask();
         System.out.println(Message.TASK_LIST_HEADER);
@@ -93,7 +100,7 @@ public class ConsoleUI {
             count++;
         }
     }
-
+    //添加任务
     private void addNewTask(TaskService ts){
         System.out.println("[添加任务]");
         String title,priority;
@@ -109,7 +116,7 @@ public class ConsoleUI {
         ts.addTask(newTask);
         System.out.println(String.format(Message.TASK_ADD_SUCCESS,title));
     }
-
+    //完成任务
     private void completeTaskUI(){
         List<Task>tasks = ts.getAllTask();
 
@@ -120,11 +127,11 @@ public class ConsoleUI {
 
         System.out.println("【现存任务】");
         listAllTasks(ts);
-        System.out.println("输入编号以[完成]任务");
+        System.out.println("输入编号以[完成]任务（输入-1退出）");
         System.out.print("编号:");
         int numID = input.nextInt();
         input.nextLine();
-
+        if (numID == -1){ return; }
         if (numID < 1 || numID > tasks.size()){
             System.out.println(String.format(Message.TASK_NOT_FOUND,numID));
             return;
@@ -135,7 +142,7 @@ public class ConsoleUI {
         ts.completeTask(t.getId());
         System.out.println("任务完成☑️");
     }
-
+    //删除任务
     private void deleteTaskUI(){
         List<Task>tasks = ts.getAllTask();
 
@@ -161,12 +168,12 @@ public class ConsoleUI {
         ts.delTask(t.getId());
         System.out.println(String.format(Message.TASK_DEL_SUCCESS,t.getTitle()));
     }
-
+    //打印标题
     private void printUI(){
         System.out.println(Message.BANNER_TXT);
         System.out.println(Message.MENU_MAIN);
     }
-
+    //开始番茄钟
     private void startPomodoro(){
         boolean flag_again = true;
 
@@ -178,6 +185,32 @@ public class ConsoleUI {
 
             flag_again = isTrueAgain();
         }while(flag_again);
+    }
+    //数据统计
+    private void showStatistics(){
+        System.out.println(Message.STATS_HEADER);
+
+        int FocusTotal = ts.getTotalFocusCount();
+        System.out.println(String.format(Message.STATS_TOTAL_FOCUS,FocusTotal));
+
+        List<Task> HIGHtasks = ts.getHighPRIPendingTask();
+        System.out.println(Message.STATS_HIGH_TASK_HEADER);
+        if(HIGHtasks.isEmpty()){
+            System.out.println(Message.STATS_NO_HIGH_TASK);
+        }else {
+            for (Task t : HIGHtasks) {
+                System.out.println("-"+t.getTitle());
+            }
+        }
+
+        Optional<Task> TopFocusTask = ts.getTopFocusTask();
+        if(TopFocusTask.isPresent()){
+            System.out.println(String.format(Message.STATS_TOP_TASK,TopFocusTask.get().getTitle(),
+                    TopFocusTask.get().getFocusCount()));
+        }else{
+            System.out.println(Message.STATS_NO_TOP_TASK);
+        }
+
     }
 
     private boolean isTrueAgain(){
